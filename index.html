@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Personal CFO : ton directeur financier personnel.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CFO">
+<title>Personal CFO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout : rail de navigation bleu nuit à gauche, poste de pilotage à droite,
+   barre de commande conversationnelle en haut de chaque page. */
+:root{
+  --ink:#0f1b2d; --ink-2:#4a5568; --ink-3:#7a8699;
+  --bg:#f4f6f9; --surface:#ffffff; --line:#e3e8ef; --line-2:#cfd7e2;
+  --navy:#0b1f3a; --navy-2:#13294b; --navy-ink:#dbe4f3; --navy-mute:#8ea2c2;
+  --accent:#2f6fde; --accent-soft:#e7effc;
+  --good:#1f8a5b; --good-soft:#e3f4ec; --warn:#b7791f; --warn-soft:#fbf1df; --bad:#c53b3b; --bad-soft:#fbe6e6; --info:#3c6db3; --info-soft:#e6eef9;
+  --f-display:"Manrope",ui-sans-serif,system-ui,sans-serif; --f-body:"Inter",ui-sans-serif,system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#e6ecf5; --ink-2:#a9b6c9; --ink-3:#7f8da3; --bg:#0a1322; --surface:#111d31; --line:#1f2e47; --line-2:#2a3c5a;
+  --navy:#060e1b; --navy-2:#0e1a2e; --navy-ink:#dbe4f3; --navy-mute:#7f93b4; --accent:#6c9cf0; --accent-soft:#18294a;
+  --good:#4cc38a; --good-soft:#12301f; --warn:#e0a948; --warn-soft:#33270f; --bad:#ef6b6b; --bad-soft:#3a1717; --info:#7aa5e8; --info-soft:#152742; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#e6ecf5; --ink-2:#a9b6c9; --ink-3:#7f8da3; --bg:#0a1322; --surface:#111d31; --line:#1f2e47; --line-2:#2a3c5a;
+  --navy:#060e1b; --navy-2:#0e1a2e; --navy-ink:#dbe4f3; --navy-mute:#7f93b4; --accent:#6c9cf0; --accent-soft:#18294a;
+  --good:#4cc38a; --good-soft:#12301f; --warn:#e0a948; --warn-soft:#33270f; --bad:#ef6b6b; --bad-soft:#3a1717; --info:#7aa5e8; --info-soft:#152742; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.num,td.n,th.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{background:var(--navy);color:var(--navy-ink);padding:20px 12px;padding-left:max(12px,env(safe-area-inset-left,0px));position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.brand{font-family:var(--f-display);font-weight:800;letter-spacing:.02em;font-size:16px;padding:0 8px;display:flex;flex-direction:column;gap:2px}
+.brand small{font-family:var(--f-body);font-weight:500;font-size:11px;color:var(--navy-mute);letter-spacing:.08em;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--navy-mute);font-weight:500}
+.nav button:hover{background:var(--navy-2);color:var(--navy-ink)}
+.nav button[aria-current="page"]{background:var(--navy-2);color:#fff}
+.nav button:focus-visible{outline:2px solid var(--accent)}
+.nav .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5;flex:none}
+.nav .badge{margin-left:auto;background:var(--bad);color:#fff;font-size:11px;border-radius:10px;padding:0 6px;font-family:var(--f-mono)}
+.rail .status{margin-top:auto;font-size:12px;color:var(--navy-mute);padding:0 8px;display:flex;flex-direction:column;gap:4px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.cmd{flex:1 1 420px;display:flex;gap:8px;min-width:0}
+.cmd input{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:10px 14px}
+.search{flex:0 1 220px;min-width:140px}
+.search input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px}
+.content{padding-block:24px 64px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px;min-width:0}
+h1{font-family:var(--f-display);font-size:24px;font-weight:700;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:16px;font-weight:700;margin:0}
+h3{font-size:13px;font-weight:600;margin:0;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--ink-2);margin:4px 0 0;max-width:72ch}
+.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kpi{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .l{font-size:12px;color:var(--ink-2)}
+.kpi .v{font-family:var(--f-display);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v.na{color:var(--ink-3);font-weight:600}
+.kpi .h{font-size:11.5px;color:var(--ink-3)}
+.kpi.hero{background:var(--navy);color:#fff}
+.kpi.hero .l,.kpi.hero .h{color:var(--navy-mute)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.table-wrap{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--ink-2);font-size:12px;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.rev td{color:var(--ink-3);text-decoration:line-through}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.info{background:var(--info-soft);color:var(--info)} .pill.mute{background:var(--line);color:var(--ink-2)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;position:relative}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bar > i.warn{background:var(--warn)} .bar > i.bad{background:var(--bad)} .bar > i.good{background:var(--good)}
+.alert{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.alert .sev{width:6px;align-self:stretch;border-radius:3px}
+.sev.critique{background:var(--bad)} .sev.alerte{background:#e0662f} .sev.vigilance{background:var(--warn)} .sev.info{background:var(--info)}
+.alert p{margin:2px 0 0;color:var(--ink-2);font-size:13px}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+form.f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);min-width:0}
+form.f input,form.f select,form.f textarea{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.note{font-size:12.5px;color:var(--ink-2);background:var(--accent-soft);border-radius:8px;padding:10px 12px;max-width:80ch}
+.note.warn{background:var(--warn-soft)}
+.empty{border:1px dashed var(--line-2);border-radius:12px;padding:24px;color:var(--ink-2);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:8px 12px;color:var(--ink-2);border-bottom:2px solid transparent;font-weight:500}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--ink-2)} .small{font-size:12.5px}
+svg text{font-family:var(--f-body)}
+/* conversation */
+.chat{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 32px));max-height:min(70vh,640px);background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 18px 48px rgba(8,20,40,.22);display:flex;flex-direction:column;z-index:20}
+.chat-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-log{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.bot.ok{border-left:3px solid var(--good)} .msg.bot.err{border-left:3px solid var(--bad)} .msg.bot.ask{border-left:3px solid var(--warn)}
+.msg .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chat-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat-f input{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 10px}
+.chat-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:19}
+.overlay{position:fixed;inset:0;background:rgba(5,12,24,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.dialog{background:var(--surface);border-radius:14px;padding:20px;width:min(520px,100%);display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;z-index:40;font-size:13px;max-width:calc(100vw - 32px)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));gap:10px}
+  .nav{flex-direction:row;overflow-x:auto;flex-wrap:nowrap;width:100%;gap:4px;padding-bottom:4px}
+  .nav button{white-space:nowrap;padding:6px 10px}
+  .nav .dot{display:none}
+  .rail .status{display:none}
+  .top,.content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .kpi .v{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.conn{display:flex;align-items:center;gap:6px}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--navy-mute);display:inline-block}
+.conn.ok i{background:var(--good)} .conn.bad i{background:var(--bad)}
+.preview{border:1px solid var(--line-2);border-radius:10px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.preview ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:12.5px}
+.busy{opacity:.6;pointer-events:none}
+.acct{display:flex;flex-direction:column;gap:6px}
+.acct .v{font-family:var(--f-display);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.inline input,.inline select{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:6px 8px;min-width:0}
+.err{color:var(--bad);font-size:13px;white-space:pre-wrap}
+.kpis{background:var(--surface);gap:0}
+.kpi{box-shadow:0 0 0 .5px var(--line)}
+</style>
+
+<style>
+/* --- App mobile --- */
+[hidden]{display:none!important}
+body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.rail{padding-top:max(20px,env(safe-area-inset-top,0px))}
+@media (max-width:860px){
+  .rail{position:sticky;top:0;z-index:20;padding-top:max(12px,env(safe-area-inset-top,0px))}
+  .brand{flex-direction:row;align-items:baseline;gap:8px;flex:1}
+  .content{padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+  .top{flex-wrap:wrap}
+  .rail .status{display:flex!important;flex-direction:row;flex-wrap:wrap;gap:4px 12px;width:100%;font-size:11px;padding:0 4px}
+}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy-mute)}
+.who button{all:unset;cursor:pointer;color:var(--navy-ink);text-decoration:underline;font-size:12px}
+.login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--navy)}
+.login .card{background:var(--surface);color:var(--ink);border-radius:16px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.login h1{font-family:var(--f-display);font-size:22px;margin:0}
+.login p{margin:0;color:var(--ink-2);font-size:13px}
+.login label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.login input{border:1px solid var(--line-2);border-radius:10px;padding:12px;font-size:16px;background:var(--surface)}
+.login .btn{justify-content:center;padding:12px;font-size:15px}
+.login .alt{all:unset;cursor:pointer;color:var(--accent);font-size:13px;text-align:center}
+.login .msg{font-size:13px}
+.install{display:none}
+.install.show{display:inline-flex}
+</style>
+
+<div id="login" class="login" hidden></div>
+<div class="app" id="appRoot" hidden>
+  <aside class="rail" aria-label="Navigation">
+    <div class="brand">PERSONAL CFO<small>Financial Intelligence</small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="status" id="status"><span class="conn" id="conn"><i></i><span>Connexion à Supabase…</span></span><span id="fresh"></span><span class="who" id="who"></span></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <form class="cmd" id="cmdForm" autocomplete="off">
+        <input id="cmd" placeholder="« J'ai payé 5 000 FCFA de moto-taxi avec Ecobank »" aria-label="Décris une opération en langage naturel">
+        <button class="btn primary" type="submit">Préparer</button>
+      </form>
+      <button class="btn install" id="installBtn" type="button">Installer l’app</button>
+      <button class="btn" id="refresh" type="button">Actualiser</button>
+    </header>
+    <main class="content" id="view" tabindex="-1">
+      <div class="empty">Chargement de tes données…</div>
+    </main>
+  </div>
+</div>
+
+<script src="supabase.js"></script>
+<script>
+'use strict';
+// Données : base Supabase « personal-cfo », via l’API officielle (supabase-js).
+// Connexion avec ton compte Supabase Auth : la RLS limite tout à tes propres données.
+const SB_URL = 'https://jcaruxlqkcctpqvamkxy.supabase.co';
+const SB_KEY = 'sb_publishable_MOi2F1y22ixu5EOi0h56kQ_bBE7gq_l';
+const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
+let session = null;
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NF = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const fmt = n => n == null ? '—' : NF.format(Number(n)) + ' FCFA';
+const fmtN = n => n == null ? '—' : NF.format(Number(n));
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Ndjamena' }).format(new Date());
+const dfr = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const TYPES = {
+  expense: 'Dépense', income: 'Revenu', transfer: 'Virement entre comptes', savings_contribution: 'Versement épargne',
+  savings_withdrawal: 'Retrait épargne', debt_payment: 'Remboursement de dette', debt_drawdown: 'Emprunt reçu',
+  receivable_issue: 'Prêt accordé', receivable_collection: 'Remboursement reçu', investment_buy: 'Achat de placement',
+  investment_sell: 'Vente de placement', dividend: 'Dividende', opening_balance: 'Solde d’ouverture', reversal: 'Contre-passation'
+};
+const KINDS = { bank: 'Banque', cash: 'Espèces', mobile_money: 'Mobile Money', savings: 'Épargne', investment: 'Placement', other: 'Autre' };
+
+let sample = null, D = null, route = 'home', lastAt = null, draft = null;
+
+// ---------- Accès base ----------
+function errText(e) {
+  if (!e) return 'Erreur inconnue';
+  const raw = String(e.message || e.error_description || e);
+  const m = raw.match(/ERROR:\s*(?:[A-Z0-9]{5}:\s*)?([^\n"\\]+)/);
+  return (m ? m[1] : raw).trim().slice(0, 300);
+}
+function connErr(e) {
+  const raw = String((e && (e.message || e)) || '');
+  if (/Failed to fetch|NetworkError|Load failed/i.test(raw)) return 'Pas de connexion internet. Réessaie quand le réseau revient.';
+  if (/JWT|not authenticated|401|refresh token/i.test(raw)) return 'Session expirée : reconnecte-toi.';
+  return errText(e);
+}
+async function call(fn, args) {
+  const { data, error } = await sb.rpc(fn, args || {});
+  if (error) { if (error.code === 'PGRST301' || /JWT/i.test(error.message || '')) showLogin('Session expirée : reconnecte-toi.'); throw error; }
+  return data;
+}
+
+async function load(silent) {
+  if (!silent) setConn('wait', 'Lecture de la base…');
+  try {
+    D = await call('app_snapshot'); lastAt = new Date();
+    setConn('ok', navigator.onLine === false ? 'Hors ligne' : 'Synchronisé');
+    render();
+  } catch (e) {
+    setConn('bad', 'Non connecté');
+    if (!D) $('#view').innerHTML = '<section class="panel"><h2>Impossible de lire la base</h2><p class="err">' + esc(connErr(e)) + '</p><button class="btn primary" id="retry">Réessayer</button></section>';
+    else toast(connErr(e));
+    const b = $('#retry'); if (b) b.onclick = () => load();
+  }
+}
+function setConn(state, label) {
+  const c = $('#conn'); c.className = 'conn ' + (state === 'ok' ? 'ok' : state === 'bad' ? 'bad' : '');
+  c.querySelector('span').textContent = label;
+  $('#fresh').textContent = lastAt ? 'Lu à ' + lastAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+}
+
+// ---------- Écritures (toutes via les RPC contrôlées de la base) ----------
+async function rpc(fn, payload) {
+  return await call(fn, { p: payload });
+}
+
+// ---------- Rendu ----------
+const NAV = [['home', 'Synthèse'], ['ops', 'Opérations'], ['accounts', 'Comptes'], ['debts', 'Dettes'], ['recurring', 'Abonnements et échéances'], ['plan', 'Budgets et épargne']];
+function renderNav() {
+  $('#nav').innerHTML = NAV.map(([k, l]) => '<button data-go="' + k + '"' + (k === route ? ' aria-current="page"' : '') + '><span class="dot"></span>' + l + (k === 'accounts' && D && D.accounts.some(a => !a.opening_declared) ? '<span class="badge">!</span>' : '') + '</button>').join('');
+}
+function go(r) { route = r; try { history.replaceState(null, '', '#' + r); } catch (_) {} render(); window.scrollTo(0, 0); }
+function head(t, s) { return '<div><h1>' + esc(t) + '</h1>' + (s ? '<p class="sub">' + s + '</p>' : '') + '</div>'; }
+function kpi(l, v, h, cls) { return '<div class="kpi ' + (cls || '') + '"><span class="l">' + esc(l) + '</span><span class="v ' + (v === '—' ? 'na' : '') + '">' + esc(v) + '</span>' + (h ? '<span class="h">' + esc(h) + '</span>' : '') + '</div>'; }
+function pct(n) { return n == null ? '—' : String(Math.round(n * 10) / 10).replace('.', ',') + ' %'; }
+
+function render() {
+  renderNav();
+  if (!D) return;
+  const v = $('#view');
+  v.innerHTML = ({ home: viewHome, ops: viewOps, accounts: viewAccounts, debts: viewDebts, recurring: viewRecurring, plan: viewPlan }[route] || viewHome)();
+  bindForms();
+  if (draft) showDraft();
+}
+
+function draftPanel() {
+  return '<section class="panel" id="draftPanel"><div class="panel-h"><h2>Saisir une opération</h2><span class="muted small">Décris-la en haut, ou remplis directement</span></div>' + txForm(draft && draft.op) + '<div id="draftOut"></div></section>';
+}
+function opts(list, sel, empty) { return (empty ? '<option value="">' + esc(empty) + '</option>' : '') + list.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(sel || '') ? ' selected' : '') + '>' + esc(l) + '</option>').join(''); }
+function txForm(op) {
+  op = op || {};
+  const acc = D.accounts.map(a => [a.account_id, a.name]);
+  const cats = D.cats.map(c => [c.code, c.code + ' · ' + c.name]);
+  const types = ['expense', 'income', 'transfer', 'savings_contribution', 'savings_withdrawal', 'debt_payment', 'debt_drawdown', 'receivable_issue', 'receivable_collection'].map(t => [t, TYPES[t]]);
+  return '<form class="f" data-form="tx">' +
+    '<label>Type<select name="type">' + opts(types, op.type || 'expense') + '</select></label>' +
+    '<label>Montant (FCFA)<input name="amount" type="number" min="1" step="1" required value="' + esc(op.amount || '') + '"></label>' +
+    '<label>Date<input name="date" type="date" max="' + esc(D.today) + '" value="' + esc(op.date || D.today) + '"></label>' +
+    '<label>Compte<select name="account_id">' + opts(acc, op.account_id, 'Choisir…') + '</select></label>' +
+    '<label data-show="transfer savings_contribution savings_withdrawal">Vers / depuis le compte<select name="counter_account_id">' + opts(acc, op.counter_account_id, '—') + '</select></label>' +
+    '<label data-show="expense income">Catégorie<select name="category_code">' + opts(cats, op.category_code, 'Choisir…') + '</select></label>' +
+    '<label data-show="debt_payment debt_drawdown">Dette<select name="debt_id">' + opts(D.debts.map(d => [d.debt_id, d.creditor]), op.debt_id, D.debts.length ? 'Choisir…' : 'Aucune dette déclarée') + '</select></label>' +
+    '<label data-show="savings_contribution savings_withdrawal">Enveloppe<select name="savings_goal_id">' + opts(D.goals.map(g => [g.savings_goal_id, g.name]), op.savings_goal_id, '—') + '</select></label>' +
+    '<label data-show="debt_payment">dont intérêts<input name="interest" type="number" min="0" step="1" value="' + esc(op.interest || '') + '"></label>' +
+    '<label>Frais<input name="fees" type="number" min="0" step="1" value="' + esc(op.fees || '') + '"></label>' +
+    '<label style="grid-column:1/-1">Description<input name="description" required maxlength="500" value="' + esc(op.description || '') + '"></label>' +
+    '<div class="row" style="grid-column:1/-1"><button class="btn primary">Enregistrer dans la base</button>' + (draft ? '<button class="btn" type="button" data-act="cancelDraft">Annuler</button>' : '') + '</div></form>';
+}
+function syncTxFields(form) {
+  const t = form.type.value;
+  form.querySelectorAll('[data-show]').forEach(l => { l.hidden = !l.dataset.show.split(' ').includes(t); });
+}
+
+function viewHome() {
+  const s = D.summary || {};
+  const missing = D.accounts.filter(a => !a.opening_declared);
+  return '<div class="spread">' + head('Synthèse', 'Mois en cours, du ' + dfr(s.period && s.period.from) + ' au ' + dfr(s.period && s.period.to) + '. Chiffres calculés par la base à partir du journal.') + '</div>' +
+    (missing.length ? '<div class="note warn">' + missing.length + ' compte' + (missing.length > 1 ? 's n’ont' : ' n’a') + ' pas encore de solde déclaré. Tant que ce n’est pas fait, le patrimoine et les liquidités restent à 0. <button class="btn small" data-go="accounts">Déclarer mes soldes</button></div>' : '') +
+    '<div class="kpis">' +
+      kpi('Patrimoine net', fmt(s.net_worth), 'Actifs ' + fmtN(s.total_assets) + ' · Passifs ' + fmtN(s.total_liabilities), 'hero') +
+      kpi('Liquidités disponibles', fmt(s.available_liquidity)) +
+      kpi('Épargne détenue', fmt(s.savings_held)) +
+      kpi('Revenus du mois', fmt(s.month_income)) +
+      kpi('Dépenses du mois', fmt(s.month_expenses), s.avg_daily_expense ? fmtN(s.avg_daily_expense) + ' / jour' : '') +
+      kpi('Taux d’épargne', pct(s.savings_rate_pct), D.profile ? 'Objectif ' + pct(D.profile.savings_target_pct) : '') +
+    '</div>' +
+    (s.not_computable && s.not_computable.length ? '<div class="note">' + s.not_computable.map(esc).join('<br>') + '</div>' : '') +
+    draftPanel() +
+    '<div class="grid g2">' +
+      '<section class="panel"><div class="panel-h"><h2>Comptes</h2><button class="btn small" data-go="accounts">Détail</button></div>' + D.accounts.map(a => '<div class="spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>' + esc(a.name) + (a.opening_declared ? '' : ' <span class="pill warn">solde à déclarer</span>') + '</span><strong class="num">' + fmt(a.balance) + '</strong></div>').join('') + '</section>' +
+      '<section class="panel"><div class="panel-h"><h2>Alertes</h2></div>' + (D.notifs.length ? D.notifs.map(n => '<div class="alert"><span class="sev ' + esc(n.severity) + '"></span><div><strong>' + esc(n.title) + '</strong>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + (n.action ? '<p><em>Action :</em> ' + esc(n.action) + '</p>' : '') + '</div><span></span></div>').join('') : '<p class="muted">Aucune alerte ouverte.</p>') + '</section>' +
+    '</div>' +
+    '<section class="panel"><div class="panel-h"><h2>Prochains engagements</h2><button class="btn small" data-go="recurring">Gérer</button></div>' + ((s.upcoming_commitments || []).length ? '<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Échéance</th><th class="n">Montant</th></tr></thead><tbody>' + s.upcoming_commitments.map(u => '<tr><td>' + esc(u.name) + '</td><td>' + (u.due ? dfr(u.due) : '<span class="muted">à préciser</span>') + '</td><td class="n">' + (u.amount_confirmed && u.amount != null ? fmtN(u.amount) : '<span class="pill warn">à confirmer</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="muted">Aucun engagement prévu.</p>') + '</section>' +
+    '<section class="panel"><div class="panel-h"><h2>Dernières opérations</h2><button class="btn small" data-go="ops">Toutes</button></div>' + txTable(D.txns.slice(0, 8), true) + '</section>';
+}
+function txTable(list, compact) {
+  if (!list.length) return '<p class="muted">Aucune opération enregistrée pour l’instant.</p>';
+  return '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Réf.</th><th>Description</th><th>Type</th><th>Compte</th>' + (compact ? '' : '<th>Catégorie</th>') + '<th class="n">Montant</th>' + (compact ? '' : '<th></th>') + '</tr></thead><tbody>' +
+    list.map(t => '<tr class="' + (t.status === 'reversed' ? 'rev' : '') + '"><td>' + dfr(t.date) + '</td><td class="num small">' + esc(t.reference) + '</td><td>' + esc(t.description) + '</td><td>' + esc(TYPES[t.type] || t.type) + '</td><td>' + esc(t.account || '—') + (t.counter ? ' → ' + esc(t.counter) : '') + '</td>' + (compact ? '' : '<td>' + esc(t.category || '—') + '</td>') +
+      '<td class="n ' + (t.type === 'expense' ? 'neg' : t.type === 'income' ? 'pos' : '') + '">' + fmtN(t.amount) + '</td>' +
+      (compact ? '' : '<td>' + (t.status === 'posted' && t.type !== 'reversal' ? '<button class="btn small danger" data-act="reverse" data-id="' + esc(t.id) + '" data-ref="' + esc(t.reference) + '">Annuler</button>' : '') + '</td>') + '</tr>').join('') +
+    '</tbody></table></div>';
+}
+function viewOps() {
+  return head('Opérations', 'Le journal est immuable : une erreur s’annule par contre-passation, jamais par suppression.') + draftPanel() +
+    '<section class="panel"><div class="panel-h"><h2>Journal</h2><span class="muted small">60 dernières</span></div>' + txTable(D.txns, false) + '</section>';
+}
+function viewAccounts() {
+  return head('Comptes', 'Soldes calculés par la base depuis les écritures. Le solde d’ouverture se déclare une seule fois par compte.') +
+    '<div class="grid g3">' + D.accounts.map(a => '<section class="panel acct"><div class="spread"><h2>' + esc(a.name) + '</h2><span class="pill mute num">' + esc(a.ledger_code) + '</span></div><span class="muted small">' + esc(KINDS[a.kind] || a.kind) + (a.institution ? ' · ' + esc(a.institution) : '') + '</span><span class="v">' + fmt(a.balance) + '</span><span class="muted small">Dernier mouvement : ' + dfr(a.last_movement) + '</span>' +
+      (a.opening_declared ? '' : '<form class="inline" data-form="opening" data-id="' + esc(a.account_id) + '"><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Solde réel aujourd’hui<input name="amount" type="number" min="0" step="1" required placeholder="ex. 250000"></label><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Au<input name="date" type="date" max="' + esc(D.today) + '" value="' + esc(D.today) + '"></label><button class="btn primary small">Déclarer</button></form>') +
+      '</section>').join('') + '</div>' +
+    '<section class="panel"><div class="panel-h"><h2>Ajouter un compte</h2></div><form class="f" data-form="account"><label>Nom<input name="name" required placeholder="ex. Airtel Money"></label><label>Type<select name="kind">' + opts(Object.entries(KINDS), 'bank') + '</select></label><label>Établissement<input name="institution"></label><label>Solde actuel (FCFA)<input name="opening_balance" type="number" min="0" step="1" placeholder="vide = inconnu"></label><button class="btn primary">Créer</button></form></section>';
+}
+function viewDebts() {
+  const rows = D.debts.map(d => '<tr><td>' + esc(d.creditor) + '</td><td class="n">' + fmtN(d.initial_amount) + '</td><td class="n">' + fmtN(d.outstanding_principal) + '</td><td class="n">' + (d.interest_rate_pct == null ? '<span class="muted">?</span>' : pct(d.interest_rate_pct)) + '</td><td class="n">' + (d.planned_monthly_payment == null ? '<span class="muted">?</span>' : fmtN(d.planned_monthly_payment)) + '</td><td style="min-width:120px"><div class="bar"><i class="good" style="width:' + Math.min(100, Number(d.progress_pct || 0)) + '%"></i></div><span class="small muted">' + pct(d.progress_pct) + '</span></td></tr>').join('');
+  return head('Dettes', 'Capital restant dû calculé depuis le journal. Taux et mensualité peuvent rester vides si tu ne les connais pas.') +
+    '<section class="panel">' + (rows ? '<div class="table-wrap"><table><thead><tr><th>Créancier</th><th class="n">Initial</th><th class="n">Restant dû</th><th class="n">Taux</th><th class="n">Mensualité</th><th>Progression</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="muted">Aucune dette déclarée.</p>') + '</section>' +
+    '<section class="panel"><div class="panel-h"><h2>Déclarer une dette</h2></div><form class="f" data-form="debt"><label>Créancier<input name="creditor" required></label><label>Restant dû aujourd’hui (FCFA)<input name="outstanding_balance" type="number" min="0" step="1" required></label><label>Montant initial<input name="initial_amount" type="number" min="0" step="1"></label><label>Taux annuel (%)<input name="interest_rate_pct" type="number" min="0" step="0.01"></label><label>Mensualité prévue<input name="planned_monthly_payment" type="number" min="0" step="1"></label><label>Jour de paiement<input name="payment_day" type="number" min="1" max="31"></label><label>Échéance finale<input name="maturity_date" type="date"></label><button class="btn primary">Déclarer</button></form></section>';
+}
+function viewRecurring() {
+  const acc = D.accounts.map(a => [a.account_id, a.name]);
+  return head('Abonnements et échéances', 'Prévisions uniquement : rien n’est payé ni enregistré automatiquement. Confirme le montant pour activer les rappels et les calculs.') +
+    '<section class="panel">' + (D.recurring.length ? D.recurring.map(r => '<form class="inline" data-form="recurring" data-id="' + esc(r.id) + '" style="padding:10px 0;border-bottom:1px solid var(--line)">' +
+      '<div style="flex:1 1 180px;min-width:0"><strong>' + esc(r.name) + '</strong><div class="small muted">' + esc(TYPES[r.type] || r.type) + (r.category ? ' · ' + esc(r.category) : '') + ' · ' + esc({ monthly: 'mensuel', weekly: 'hebdo', yearly: 'annuel', quarterly: 'trimestriel', daily: 'quotidien' }[r.frequency] || r.frequency) + '</div>' + (r.amount_confirmed ? '' : '<span class="pill warn">montant à confirmer</span>') + '</div>' +
+      '<label class="small muted" style="display:flex;flex-direction:column;gap:4px">Montant<input name="amount" type="number" min="1" step="1" value="' + esc(r.amount == null ? '' : r.amount) + '" style="width:120px"></label>' +
+      '<label class="small muted" style="display:flex;flex-direction:column;gap:4px">Prochaine échéance<input name="next_due_date" type="date" value="' + esc(r.next_due_date || '') + '"></label>' +
+      '<label class="small muted" style="display:flex;flex-direction:column;gap:4px">Payé depuis<select name="account_id">' + opts(acc, r.account_id, '—') + '</select></label>' +
+      '<button class="btn small primary">Enregistrer</button></form>').join('') : '<p class="muted">Aucune échéance.</p>') + '</section>';
+}
+function viewPlan() {
+  const b = D.budgets.map(x => { const p = Number(x.consumption_pct || 0); return '<tr><td>' + esc(x.category) + '</td><td class="n">' + fmtN(x.planned_amount) + '</td><td class="n">' + fmtN(x.actual_amount) + '</td><td class="n">' + fmtN(x.remaining) + '</td><td style="min-width:120px"><div class="bar"><i class="' + (p >= 100 ? 'bad' : p >= 85 ? 'warn' : 'good') + '" style="width:' + Math.min(100, p) + '%"></i></div><span class="small muted">' + pct(x.consumption_pct) + '</span></td></tr>'; }).join('');
+  const g = D.goals.map(x => '<section class="panel acct"><div class="spread"><h2>' + esc(x.name) + '</h2><span class="pill mute">priorité ' + esc(x.priority) + '</span></div><span class="v">' + fmt(x.current_amount) + '</span><span class="muted small">Cible : ' + (x.target_amount == null ? 'à définir' : fmt(x.target_amount)) + (x.target_date ? ' · ' + dfr(x.target_date) : '') + '</span>' + (x.target_amount ? '<div class="bar"><i class="good" style="width:' + Math.min(100, Number(x.progress_pct || 0)) + '%"></i></div>' : '') + '</section>').join('');
+  return head('Budgets et épargne', 'Budget du mois en cours comparé aux dépenses réelles du journal.') +
+    '<section class="panel"><div class="panel-h"><h2>Budgets du mois</h2></div>' + (b ? '<div class="table-wrap"><table><thead><tr><th>Catégorie</th><th class="n">Prévu</th><th class="n">Réalisé</th><th class="n">Reste</th><th>Consommation</th></tr></thead><tbody>' + b + '</tbody></table></div>' : '<p class="muted">Aucun budget sur la période en cours.</p>') + '</section>' +
+    '<h2>Enveloppes d’épargne</h2><div class="grid g3">' + (g || '<p class="muted">Aucune enveloppe.</p>') + '</div>';
+}
+
+// ---------- Formulaires ----------
+function bindForms() {
+  document.querySelectorAll('form[data-form]').forEach(f => {
+    if (f.dataset.form === 'tx') { syncTxFields(f); f.type.onchange = () => syncTxFields(f); }
+    f.onsubmit = ev => { ev.preventDefault(); submitForm(f); };
+  });
+}
+const num = v => v === '' || v == null ? undefined : Number(v);
+function clean(o) { Object.keys(o).forEach(k => { if (o[k] === undefined || o[k] === '' || (typeof o[k] === 'number' && isNaN(o[k]))) delete o[k]; }); return o; }
+async function withBusy(el, fn) { el.classList.add('busy'); try { await fn(); } finally { el.classList.remove('busy'); } }
+
+async function submitForm(f) {
+  const k = f.dataset.form;
+  await withBusy(f, async () => {
+    try {
+      if (k === 'tx') return await submitTx(f, false);
+      if (k === 'opening') {
+        const amount = num(f.amount.value);
+        const r = await rpc('set_opening_balance', clean({ account_id: f.dataset.id, amount, date: f.date.value, source: 'manual' }));
+        toast('Solde déclaré : ' + fmt(r.opening_balance));
+      } else if (k === 'account') {
+        await rpc('create_account', clean({ name: f.name.value.trim(), kind: f.kind.value, institution: f.institution.value.trim(), opening_balance: num(f.opening_balance.value), source: 'manual' }));
+        toast('Compte créé');
+      } else if (k === 'debt') {
+        await rpc('create_debt', clean({ creditor: f.creditor.value.trim(), outstanding_balance: num(f.outstanding_balance.value), initial_amount: num(f.initial_amount.value), interest_rate_pct: num(f.interest_rate_pct.value), interest_basis: f.interest_rate_pct.value ? 'annual_simple' : 'unknown', planned_monthly_payment: num(f.planned_monthly_payment.value), payment_day: num(f.payment_day.value), maturity_date: f.maturity_date.value }));
+        toast('Dette déclarée');
+      } else if (k === 'recurring') {
+        const p = { id: f.dataset.id, next_due_date: f.next_due_date.value, account_id: f.account_id.value };
+        if (f.amount.value) p.amount = num(f.amount.value);
+        await rpc('update_recurring', p);
+        toast('Échéance mise à jour');
+      }
+      await load(true);
+    } catch (e) { toast(connErr(e), true); }
+  });
+}
+
+async function submitTx(f, force) {
+  const op = clean({
+    type: f.type.value, amount: num(f.amount.value), date: f.date.value, description: f.description.value.trim(),
+    account_id: f.account_id.value || undefined, fees: num(f.fees.value), source: draft && draft.fromChat ? 'chat' : 'manual'
+  });
+  const t = op.type;
+  if (['transfer', 'savings_contribution', 'savings_withdrawal'].includes(t)) op.counter_account_id = f.counter_account_id.value || undefined;
+  if (['expense', 'income'].includes(t)) op.category_code = f.category_code.value || undefined;
+  if (['debt_payment', 'debt_drawdown'].includes(t)) op.debt_id = f.debt_id.value || undefined;
+  if (['savings_contribution', 'savings_withdrawal'].includes(t)) op.savings_goal_id = f.savings_goal_id.value || undefined;
+  if (t === 'debt_payment' && f.interest.value) { op.interest = num(f.interest.value); op.principal = op.amount - op.interest; }
+  if (draft && draft.raw) op.raw_input = draft.raw;
+  clean(op);
+  if (!f.dataset.key) f.dataset.key = 'ui-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  op.idempotency_key = f.dataset.key;
+  if (force) op.force_duplicate = true;
+  const out = f.parentElement.querySelector('#draftOut') || f;
+  try {
+    const r = await rpc('post_transaction', op);
+    if (r.status === 'duplicate_suspected') {
+      out.innerHTML = '<div class="preview"><strong>Doublon probable : rien n’a été enregistré.</strong><ul>' + (r.candidates || []).map(c => '<li>' + esc((c.reference || '') + ' · ' + (c.txn_date || c.date || '') + ' · ' + (c.description || '') + ' · ' + fmtN(c.amount)) + '</li>').join('') + '</ul><div class="row"><button class="btn primary small" type="button" id="forceDup">C’est une autre opération, enregistrer</button></div></div>';
+      $('#forceDup').onclick = () => withBusy(f, () => submitTx(f, true));
+      return;
+    }
+    const msg = (r.status === 'already_recorded' ? 'Déjà enregistrée : ' : 'Enregistrée : ') + (r.reference || '') + (r.account_balance_after != null ? ' · solde du compte ' + fmt(r.account_balance_after) : '');
+    draft = null; toast(msg); $('#cmd').value = '';
+    await load(true);
+    (r.warnings || []).forEach(w => toast(w));
+  } catch (e) {
+    out.insertAdjacentHTML('beforeend', '<p class="err">' + esc(connErr(e)) + '</p>');
+  }
+}
+
+// ---------- Saisie en langage naturel ----------
+async function analyse(text) {
+  if (!D) return;
+  if (!sample) { draft = { op: guessLocal(text), raw: text, fromChat: true, notes: ['Analyse locale simple : vérifie chaque champ.'] }; if (route !== 'home' && route !== 'ops') route = 'home'; render(); return; }
+  const btn = $('#cmdForm button'); btn.disabled = true; btn.textContent = 'Analyse…';
+  try {
+    const ctx = {
+      today: D.today, currency: 'XAF (FCFA)',
+      accounts: D.accounts.map(a => ({ id: a.account_id, name: a.name, kind: a.kind })),
+      categories: D.cats.map(c => ({ code: c.code, name: c.name, nature: c.nature })),
+      debts: D.debts.map(d => ({ id: d.debt_id, creditor: d.creditor })),
+      savings_goals: D.goals.map(g => ({ id: g.savings_goal_id, name: g.name }))
+    };
+    const prompt = 'Tu convertis une phrase en français décrivant une opération financière personnelle en un objet JSON pour un journal comptable. N’invente rien : si une information manque (compte, montant), laisse le champ vide et ajoute une note.\n' +
+      'Types permis : expense, income, transfer, savings_contribution, savings_withdrawal, debt_payment, debt_drawdown, receivable_issue, receivable_collection.\n' +
+      'Champs : type, amount (nombre, FCFA), date (AAAA-MM-JJ, jamais après today ; « hier » = today-1), description (courte, en français), account_id (id d’un compte de la liste), counter_account_id (transfert ou épargne), category_code (code d’une catégorie de la liste, nature expense pour une dépense, income pour un revenu), debt_id, savings_goal_id, fees.\n' +
+      'Réponds UNIQUEMENT avec {"op":{...},"notes":["hypothèses ou informations manquantes, en français"]}.\n\nContexte : ' + JSON.stringify(ctx) + '\n\nPhrase : ' + JSON.stringify(text);
+    const res = await sample.json(prompt, { modelTier: 'quick', cache: false });
+    const op = (res && res.op) || {};
+    if (op.account_id && !D.accounts.some(a => a.account_id === op.account_id)) delete op.account_id;
+    if (op.category_code && !D.cats.some(c => c.code === op.category_code)) delete op.category_code;
+    if (op.date && op.date > D.today) op.date = D.today;
+    draft = { op, raw: text, fromChat: true, notes: (res && res.notes) || [] };
+  } catch (e) {
+    draft = { op: guessLocal(text), raw: text, fromChat: true, notes: ['Analyse par Claude indisponible (' + (e && e.code || 'erreur') + ') : analyse locale simple, vérifie chaque champ.'] };
+  } finally { btn.disabled = false; btn.textContent = 'Préparer'; }
+  if (route !== 'home' && route !== 'ops') route = 'home';
+  render();
+}
+function guessLocal(text) {
+  const t = text.toLowerCase();
+  const m = t.replace(/(\d)[\s\u202f.](?=\d{3}\b)/g, '$1').match(/(\d+(?:[.,]\d+)?)\s*(k|mille)?/);
+  let amount = m ? Number(m[1].replace(',', '.')) * (m[2] ? 1000 : 1) : undefined;
+  const type = /re[çc]u|salaire|encaiss/.test(t) ? 'income' : /vir[eé]|transf/.test(t) ? 'transfer' : 'expense';
+  const acc = D.accounts.find(a => t.includes((a.institution || a.name).toLowerCase()));
+  return { type, amount, description: text.slice(0, 120), account_id: acc && acc.account_id, date: /hier/.test(t) ? new Date(Date.parse(D.today) - 864e5).toISOString().slice(0, 10) : D.today };
+}
+function showDraft() {
+  const p = $('#draftPanel'); if (!p) return;
+  p.querySelector('h2').textContent = 'Vérifie puis enregistre';
+  const out = p.querySelector('#draftOut');
+  out.innerHTML = '<div class="preview" style="margin-top:12px"><span class="small muted">Analyse de : « ' + esc(draft.raw || '') + ' ». Rien n’est enregistré tant que tu n’as pas cliqué sur « Enregistrer dans la base ».</span>' + (draft.notes && draft.notes.length ? '<ul>' + draft.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '') + '</div>';
+  p.scrollIntoView({ block: 'nearest' });
+}
+
+// ---------- Divers ----------
+function toast(t, bad) { const d = document.createElement('div'); d.className = 'toast'; if (bad) d.style.background = 'var(--bad)'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
+document.addEventListener('click', async e => {
+  const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'cancelDraft') { draft = null; render(); }
+  if (a.dataset.act === 'reverse') {
+    const reason = prompt('Annuler l’opération ' + a.dataset.ref + ' par contre-passation. Motif :');
+    if (!reason) return;
+    try {
+      await withBusy(a, async () => { await call('reverse_transaction', { p_transaction_id: a.dataset.id, p_reason: reason, p_date: null, p_user: null }); });
+      toast('Opération contre-passée'); await load(true);
+    } catch (err) { toast(connErr(err), true); }
+  }
+});
+$('#cmdForm').onsubmit = e => { e.preventDefault(); const t = $('#cmd').value.trim(); if (t) analyse(t); };
+$('#refresh').onclick = () => load();
+try { const h = location.hash.slice(1); if (NAV.some(n => n[0] === h)) route = h; } catch (_) {}
+renderNav();
+
+// ---------- Connexion ----------
+function showLogin(msg) {
+  D = null; $('#appRoot').hidden = true;
+  const L = $('#login'); L.hidden = false;
+  L.innerHTML = '<form class="card" id="loginForm" autocomplete="on">' +
+    '<div><h1>Personal CFO</h1><p>Connecte-toi avec ton compte pour retrouver tes finances.</p></div>' +
+    '<label>E-mail<input name="email" type="email" autocomplete="username" required inputmode="email"></label>' +
+    '<label>Mot de passe<input name="password" type="password" autocomplete="current-password"></label>' +
+    '<button class="btn primary" type="submit">Se connecter</button>' +
+    '<button class="alt" type="button" id="magic">Pas de mot de passe ? Recevoir un lien de connexion par e-mail</button>' +
+    '<div class="msg" id="loginMsg">' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') + '</div></form>';
+  const f = $('#loginForm'), out = $('#loginMsg');
+  try { const last = localStorage.getItem('cfo_email'); if (last) f.email.value = last; } catch (_) {}
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    if (!f.password.value) { out.innerHTML = '<p class="err">Entre ton mot de passe, ou utilise le lien par e-mail.</p>'; return; }
+    await withBusy(f, async () => {
+      const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+      if (error) out.innerHTML = '<p class="err">' + esc(/Invalid login/i.test(error.message) ? 'E-mail ou mot de passe incorrect.' : error.message) + '</p>';
+      else { try { localStorage.setItem('cfo_email', f.email.value.trim()); } catch (_) {} }
+    });
+  };
+  $('#magic').onclick = async () => {
+    const email = f.email.value.trim();
+    if (!email) { out.innerHTML = '<p class="err">Entre d’abord ton e-mail.</p>'; return; }
+    await withBusy(f, async () => {
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+      out.innerHTML = error ? '<p class="err">' + esc(error.message) + '</p>' : '<p>Lien envoyé à ' + esc(email) + '. Ouvre-le sur ce téléphone, puis définis un mot de passe dans l’app (Comptes, en bas) pour les prochaines fois.</p>';
+      try { localStorage.setItem('cfo_email', email); } catch (_) {}
+    });
+  };
+}
+function showApp() {
+  $('#login').hidden = true; $('#appRoot').hidden = false;
+  const w = $('#who');
+  w.innerHTML = '<span>' + esc(session.user.email || '') + '</span><button type="button" id="pwBtn">Mot de passe</button><button type="button" id="logout">Déconnexion</button>';
+  $('#logout').onclick = async () => { await sb.auth.signOut(); };
+  $('#pwBtn').onclick = async () => {
+    const p = prompt('Nouveau mot de passe (8 caractères minimum) :');
+    if (!p) return;
+    if (p.length < 8) { toast('8 caractères minimum', true); return; }
+    const { error } = await sb.auth.updateUser({ password: p });
+    toast(error ? error.message : 'Mot de passe enregistré', !!error);
+  };
+  load();
+}
+let started = false;
+sb.auth.onAuthStateChange((ev, s2) => {
+  session = s2;
+  if (ev === 'TOKEN_REFRESHED' || ev === 'USER_UPDATED') return;
+  if (session) { if (!started || ev === 'SIGNED_IN') { started = true; showApp(); } }
+  else { started = false; showLogin(); }
+});
+window.addEventListener('online', () => { if (session) load(true); });
+
+// ---------- Installation (PWA) ----------
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('#installBtn').classList.add('show'); });
+$('#installBtn').onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('#installBtn').classList.remove('show'); };
+window.addEventListener('appinstalled', () => toast('Personal CFO est installée sur ton écran d’accueil'));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
