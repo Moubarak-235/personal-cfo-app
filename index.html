@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1f3a">
+<meta name="theme-color" content="#f9f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121814" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Personal CFO : ton directeur financier personnel.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="CFO">
 <title>Personal CFO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout : rail de navigation bleu nuit à gauche, poste de pilotage à droite,
    barre de commande conversationnelle en haut de chaque page. */
@@ -163,16 +164,9 @@ svg text{font-family:var(--f-body)}
 [hidden]{display:none!important}
 body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .rail{padding-top:max(20px,env(safe-area-inset-top,0px))}
-@media (max-width:860px){
-  .rail{position:sticky;top:0;z-index:20;padding-top:max(12px,env(safe-area-inset-top,0px))}
-  .brand{flex-direction:row;align-items:baseline;gap:8px;flex:1}
-  .content{padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
-  .top{flex-wrap:wrap}
-  .rail .status{display:flex!important;flex-direction:row;flex-wrap:wrap;gap:4px 12px;width:100%;font-size:11px;padding:0 4px}
-}
 .who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy-mute)}
 .who button{all:unset;cursor:pointer;color:var(--navy-ink);text-decoration:underline;font-size:12px}
-.login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--navy)}
+.login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .login .card{background:var(--surface);color:var(--ink);border-radius:16px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .login h1{font-family:var(--f-display);font-size:22px;margin:0}
 .login p{margin:0;color:var(--ink-2);font-size:13px}
@@ -184,18 +178,198 @@ body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none
 .install{display:none}
 .install.show{display:inline-flex}
 </style>
+<style>
+/* =====================================================================
+ * Personal CFO — thème « Sauge » (v2)
+ * Palette : #f9f5f4 crème · #1d674b vert forêt · #ace2c9 menthe · #bab957 olive · #7c847c gris sauge
+ * Titres serif (Fraunces), texte Inter, cartes beige arrondies, boutons pilule.
+ * Bureau : rail d'icônes à gauche. Téléphone : barre d'onglets en bas.
+ * ===================================================================== */
+:root{
+  --cream:#f9f5f4; --forest:#1d674b; --mint:#ace2c9; --olive:#bab957; --sage:#7c847c;
+  --ink:#1e2a24; --ink-2:#5c665f; --ink-3:#7c847c;
+  --bg:#f9f5f4; --surface:#f1ebe7; --surface-2:#ffffff; --line:#e6ddd7; --line-2:#d8cec7;
+  --navy:#f9f5f4; --navy-2:#ece4df; --navy-ink:#1e2a24; --navy-mute:#7c847c;
+  --accent:#1d674b; --accent-soft:#dff2e8;
+  --good:#1d674b; --good-soft:#dff2e8; --warn:#8a7f1f; --warn-soft:#f1efcf; --bad:#b4442f; --bad-soft:#f7e1db; --info:#3f6d5c; --info-soft:#e3eee9;
+  --f-display:"Fraunces",ui-serif,Georgia,serif; --f-body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --r-card:22px; --r-pill:999px; --navh:68px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#eef1ec; --ink-2:#b5bdb6; --ink-3:#8d968f;
+  --bg:#121814; --surface:#1b231e; --surface-2:#222c26; --line:#2b3630; --line-2:#36433b;
+  --navy:#121814; --navy-2:#1f2a23; --navy-ink:#eef1ec; --navy-mute:#8d968f;
+  --accent:#7fd1aa; --accent-soft:#1d3a2d; --forest:#7fd1aa;
+  --good:#7fd1aa; --good-soft:#1d3a2d; --warn:#d6d36f; --warn-soft:#34331a; --bad:#f08a74; --bad-soft:#3d221c; --info:#9cc9b6; --info-soft:#1e2f28;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#eef1ec; --ink-2:#b5bdb6; --ink-3:#8d968f;
+  --bg:#121814; --surface:#1b231e; --surface-2:#222c26; --line:#2b3630; --line-2:#36433b;
+  --navy:#121814; --navy-2:#1f2a23; --navy-ink:#eef1ec; --navy-mute:#8d968f;
+  --accent:#7fd1aa; --accent-soft:#1d3a2d; --forest:#7fd1aa;
+  --good:#7fd1aa; --good-soft:#1d3a2d; --warn:#d6d36f; --warn-soft:#34331a; --bad:#f08a74; --bad-soft:#3d221c; --info:#9cc9b6; --info-soft:#1e2f28;
+  color-scheme:dark}
+
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14.5px;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body::before{background:var(--bg)}
+
+/* ---------- Rail (bureau) ---------- */
+.app{grid-template-columns:96px minmax(0,1fr)}
+.rail{background:var(--bg);color:var(--ink);border-right:1px solid var(--line);padding:18px 8px;padding-top:max(18px,env(safe-area-inset-top,0px));align-items:center;gap:22px}
+.brand{padding:0;align-items:center}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--forest);display:grid;place-items:center}
+.logo svg{width:26px;height:26px}
+.brand-t{display:none}
+.nav{gap:6px;width:100%}
+.nav button{flex-direction:column;gap:4px;padding:10px 4px;border-radius:16px;color:var(--ink-3);font-size:11.5px;font-weight:500;text-align:center;justify-content:center;position:relative}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover{background:var(--navy-2);color:var(--ink)}
+.nav button[aria-current="page"]{background:transparent;color:var(--forest);font-weight:700}
+.nav button[aria-current="page"] svg{fill:var(--mint);stroke:var(--forest)}
+.nav .dot{display:none}
+.nav .badge{position:absolute;top:6px;right:18px;margin:0;width:9px;height:9px;padding:0;font-size:0;background:var(--forest);border:2px solid var(--bg)}
+.rail .status{align-items:center;text-align:center;padding:0;gap:8px}
+.conn{font-size:11px;flex-direction:column;gap:2px}
+.who{flex-direction:column;gap:6px;font-size:11px;color:var(--ink-3)}
+.who span{display:none}
+.who button{all:unset;cursor:pointer;color:var(--ink-2);font-size:11px}
+.who button:hover{color:var(--forest)}
+
+/* ---------- En-tête ---------- */
+.top{background:var(--bg);border-bottom:0;padding-block:20px 6px;gap:14px}
+.pagetitle{font-family:var(--f-display);font-weight:500;font-size:26px;margin:0;flex:1 0 100%;letter-spacing:-.01em}
+.quick{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--ink);font-weight:600;font-size:13px;border-radius:var(--r-pill);padding:8px 14px}
+.chip:hover{background:var(--line)}
+.chip b{color:var(--forest);font-size:15px;line-height:1}
+.cmd{flex:1 1 380px;position:relative}
+.cmd input{border:1px solid var(--line-2);background:var(--surface-2);border-radius:var(--r-pill);padding:13px 18px;font-size:15px}
+.cmd input:focus{outline:2px solid var(--mint);border-color:var(--forest)}
+#refresh{border-radius:var(--r-pill)}
+
+/* ---------- Contenu ---------- */
+.content{gap:18px;padding-top:12px;max-width:1240px;width:100%}
+.top{max-width:1240px;width:100%;box-sizing:border-box}
+h1{font-family:var(--f-display);font-weight:500;font-size:28px;letter-spacing:-.01em}
+h2{font-family:var(--f-body);font-weight:700;font-size:16px}
+h3{color:var(--ink-3)}
+.sub{color:var(--ink-2)}
+.panel{background:var(--surface);border:0;border-radius:var(--r-card);padding:22px}
+.btn{border:0;background:var(--surface-2);border-radius:var(--r-pill);padding:9px 16px;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn:hover{box-shadow:inset 0 0 0 1px var(--forest)}
+.btn.primary{background:var(--forest);color:#fff;box-shadow:none}
+:root[data-theme="dark"] .btn.primary{color:#0f1a14}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0f1a14}}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:6px 14px;font-size:12.5px}
+
+/* Carte d'accueil */
+.hello{background:var(--surface);border-radius:var(--r-card);padding:24px 22px;display:flex;flex-direction:column;gap:6px}
+.hello .date{color:var(--ink-2);font-size:13.5px}
+.hello h1{font-size:30px}
+.hello .sub{margin-top:2px}
+
+/* KPI */
+.kpis{background:transparent;border:0;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(210px,40vw),1fr));border-radius:0;overflow:visible}
+.kpi{background:var(--surface);border-radius:20px;padding:16px 18px;box-shadow:none}
+.kpi .l{color:var(--ink-2);font-size:12.5px}
+.kpi .v{font-family:var(--f-display);font-weight:600;font-size:22px}
+.kpi.hero{background:var(--mint);color:#123d2c;grid-column:1/-1;padding:22px}
+.kpi.hero .l,.kpi.hero .h{color:#2e5a47}
+.kpi.hero .v{font-size:34px;color:#123d2c}
+
+/* Tableaux, pilules, barres */
+th{color:var(--ink-3);border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+.pill{border-radius:var(--r-pill);padding:2px 10px}
+.pill.mute{background:var(--line);color:var(--ink-2)}
+.bar{height:10px;background:var(--line);border-radius:6px}
+.bar > i{background:var(--forest);border-radius:6px}
+.bar > i.warn{background:var(--olive)}
+.note{background:var(--accent-soft);border-radius:16px;padding:12px 14px;color:var(--ink)}
+.note.warn{background:var(--warn-soft)}
+.empty{border:0;background:var(--surface);border-radius:var(--r-card);align-items:center;text-align:center;padding:36px 20px}
+.alert .sev{border-radius:4px}
+.sev.info{background:var(--mint)} .sev.vigilance{background:var(--olive)}
+form.f input,form.f select,form.f textarea,.inline input,.inline select{background:var(--surface-2);border:1px solid var(--line-2);border-radius:14px;padding:11px 12px;font-size:15px}
+form.f input:focus,form.f select:focus{outline:2px solid var(--mint);border-color:var(--forest)}
+.preview{background:var(--surface-2);border-color:var(--line-2);border-radius:16px}
+.acct .v{font-family:var(--f-display);font-weight:600}
+.toast{background:var(--forest);color:#fff;border-radius:var(--r-pill);padding:12px 18px}
+.conn i{background:var(--sage)} .conn.ok i{background:#2bb673} .conn.bad i{background:var(--bad)}
+
+/* ---------- Connexion ---------- */
+.login{background:var(--bg)}
+.login .card{background:var(--surface);border-radius:28px;box-shadow:none;padding:28px 24px;gap:16px}
+.login .logo{margin-bottom:6px}
+.login h1{font-family:var(--f-display);font-weight:500;font-size:30px}
+.login input{background:var(--surface-2);border-radius:14px}
+.login .btn{border-radius:var(--r-pill)}
+.login .alt{color:var(--forest);font-weight:600}
+
+/* ---------- Téléphone ---------- */
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;inset:auto 0 0 0;top:auto;height:auto;z-index:30;flex-direction:row;padding:6px max(6px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-bottom,0px));gap:0;border-right:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .rail .brand,.rail .status{display:none!important}
+  .nav{flex-direction:row;overflow:visible;gap:0;padding:0;width:100%;justify-content:space-around}
+  .nav button{flex:1;padding:6px 0;font-size:10.5px;white-space:nowrap;border-radius:14px}
+  .nav button svg{width:23px;height:23px}
+  .nav .badge{right:calc(50% - 16px)}
+  .top{position:static;padding-top:max(16px,env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(var(--navh) + 28px + env(safe-area-inset-bottom,0px))}
+  .mtop{display:flex!important}
+  .pagetitle{font-size:24px}
+  .quick{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+  .quick::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  #refresh{display:none}
+  .kpi .v{font-size:19px}
+  .kpi.hero .v{font-size:30px}
+  .hello h1{font-size:26px}
+  .toast{bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom,0px))}
+  .g2,.g3{grid-template-columns:minmax(0,1fr)}
+}
+/* Barre haute mobile : logo + état + compte */
+.mtop{display:none;align-items:center;gap:10px;flex:1 0 100%}
+.mtop .logo{width:34px;height:34px}
+.mtop .logo svg{width:19px;height:19px}
+.mtop .st{flex:1;font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.mtop .st i{width:7px;height:7px;border-radius:50%;background:var(--sage);display:inline-block}
+.mtop .st.ok i{background:#2bb673} .mtop .st.bad i{background:var(--bad)}
+.iconbtn{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
+.iconbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.menu{position:absolute;right:16px;top:calc(60px + env(safe-area-inset-top,0px));background:var(--surface-2);border-radius:18px;box-shadow:0 12px 40px rgba(20,40,30,.18);padding:8px;z-index:40;display:flex;flex-direction:column;min-width:220px}
+.menu .em{font-size:12px;color:var(--ink-3);padding:8px 12px}
+.menu button{all:unset;cursor:pointer;padding:11px 12px;border-radius:12px;font-weight:500}
+.menu button:hover{background:var(--surface)}
+
+</style>
 
 <div id="login" class="login" hidden></div>
 <div class="app" id="appRoot" hidden>
   <aside class="rail" aria-label="Navigation">
-    <div class="brand">PERSONAL CFO<small>Financial Intelligence</small></div>
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12" width="4" height="7" rx="1.6" fill="#bab957"/><rect x="10" y="8" width="4" height="11" rx="1.6" fill="#ace2c9"/><rect x="16" y="4" width="4" height="15" rx="1.6" fill="#f9f5f4"/></svg></span><span class="brand-t">Personal CFO</span></div>
     <nav class="nav" id="nav"></nav>
     <div class="status" id="status"><span class="conn" id="conn"><i></i><span>Connexion à Supabase…</span></span><span id="fresh"></span><span class="who" id="who"></span></div>
   </aside>
   <div class="main">
     <header class="top">
+      <div class="mtop"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12" width="4" height="7" rx="1.6" fill="#bab957"/><rect x="10" y="8" width="4" height="11" rx="1.6" fill="#ace2c9"/><rect x="16" y="4" width="4" height="15" rx="1.6" fill="#f9f5f4"/></svg></span><span class="st" id="mst"><i></i><span>Connexion…</span></span>
+        <button class="iconbtn" id="mRefresh" type="button" aria-label="Actualiser"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+        <button class="iconbtn" id="mMenu" type="button" aria-label="Mon compte"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.2 7.5-5.2s6.3 1.6 7.5 5.2"/></svg></button></div>
+      <h2 class="pagetitle" id="pageTitle">Accueil</h2>
+      <div class="quick" role="group" aria-label="Saisie rapide">
+        <button class="chip" type="button" data-quick="expense"><b>−</b>Dépense</button>
+        <button class="chip" type="button" data-quick="income"><b>+</b>Revenu</button>
+        <button class="chip" type="button" data-quick="transfer"><b>⇄</b>Virement</button>
+        <button class="chip" type="button" data-quick="savings_contribution"><b>↑</b>Épargne</button>
+        <button class="chip" type="button" data-quick="debt_payment"><b>✓</b>Remboursement</button>
+      </div>
       <form class="cmd" id="cmdForm" autocomplete="off">
-        <input id="cmd" placeholder="« J'ai payé 5 000 FCFA de moto-taxi avec Ecobank »" aria-label="Décris une opération en langage naturel">
+        <input id="cmd" placeholder="Décris une opération : « 5 000 de moto-taxi avec Ecobank »" aria-label="Décris une opération en langage naturel">
         <button class="btn primary" type="submit">Préparer</button>
       </form>
       <button class="btn install" id="installBtn" type="button">Installer l’app</button>
@@ -266,6 +440,7 @@ async function load(silent) {
   }
 }
 function setConn(state, label) {
+  const m = $('#mst'); if (m) { m.className = 'st ' + (state === 'ok' ? 'ok' : state === 'bad' ? 'bad' : ''); m.querySelector('span').textContent = label + (lastAt && state === 'ok' ? ' · ' + lastAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''); }
   const c = $('#conn'); c.className = 'conn ' + (state === 'ok' ? 'ok' : state === 'bad' ? 'bad' : '');
   c.querySelector('span').textContent = label;
   $('#fresh').textContent = lastAt ? 'Lu à ' + lastAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -277,9 +452,12 @@ async function rpc(fn, payload) {
 }
 
 // ---------- Rendu ----------
-const NAV = [['home', 'Synthèse'], ['ops', 'Opérations'], ['accounts', 'Comptes'], ['debts', 'Dettes'], ['recurring', 'Abonnements et échéances'], ['plan', 'Budgets et épargne']];
+const NAV = [['home', 'Accueil'], ['ops', 'Opérations'], ['accounts', 'Comptes'], ['debts', 'Dettes'], ['recurring', 'Échéances'], ['plan', 'Budgets']];
+const TITLES = { home: 'Accueil', ops: 'Opérations', accounts: 'Comptes', debts: 'Dettes', recurring: 'Abonnements et échéances', plan: 'Budgets et épargne' };
+const ICONS = {"home": "<path d=\"M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z\"/>", "ops": "<path d=\"M6 3.5h12a1 1 0 0 1 1 1v16l-2.5-1.6-2.3 1.6-2.2-1.6-2.2 1.6-2.3-1.6L5 20.5v-16a1 1 0 0 1 1-1z\"/><path d=\"M8.5 8.5h7M8.5 12h7M8.5 15.5h4\"/>", "accounts": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M3 10.5h18M7 15h4\"/>", "debts": "<path d=\"M12 3.5v17M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.6 2.6 4.5 3.3 4.5 1.6 4.5 3.4-2 3.3-4.5 3.3-4.5-1.4-4.5-3.1\"/>", "recurring": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "plan": "<path d=\"M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z\"/><path d=\"M15 3.8A8.5 8.5 0 0 1 20.2 9H15z\"/>"};
 function renderNav() {
-  $('#nav').innerHTML = NAV.map(([k, l]) => '<button data-go="' + k + '"' + (k === route ? ' aria-current="page"' : '') + '><span class="dot"></span>' + l + (k === 'accounts' && D && D.accounts.some(a => !a.opening_declared) ? '<span class="badge">!</span>' : '') + '</button>').join('');
+  $('#nav').innerHTML = NAV.map(([k, l]) => '<button data-go="' + k + '"' + (k === route ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg><span>' + l + '</span>' + (k === 'accounts' && D && D.accounts.some(a => !a.opening_declared) ? '<span class="badge">!</span>' : '') + '</button>').join('');
+  const t = $('#pageTitle'); if (t) { t.textContent = TITLES[route] || 'Accueil'; t.hidden = route !== 'home'; }
 }
 function go(r) { route = r; try { history.replaceState(null, '', '#' + r); } catch (_) {} render(); window.scrollTo(0, 0); }
 function head(t, s) { return '<div><h1>' + esc(t) + '</h1>' + (s ? '<p class="sub">' + s + '</p>' : '') + '</div>'; }
@@ -323,10 +501,18 @@ function syncTxFields(form) {
   form.querySelectorAll('[data-show]').forEach(l => { l.hidden = !l.dataset.show.split(' ').includes(t); });
 }
 
+function greet() {
+  const h = Number(new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hour12: false, timeZone: 'Africa/Ndjamena' }).format(new Date()));
+  const raw = (D && D.profile && D.profile.name) || (session && session.user && session.user.email) || '';
+  const first = raw.split(/[@._\s]/)[0];
+  const name = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+  return (h >= 18 || h < 4 ? 'Bonsoir' : 'Bonjour') + (name ? ', ' + esc(name) : '') + '.';
+}
 function viewHome() {
   const s = D.summary || {};
   const missing = D.accounts.filter(a => !a.opening_declared);
-  return '<div class="spread">' + head('Synthèse', 'Mois en cours, du ' + dfr(s.period && s.period.from) + ' au ' + dfr(s.period && s.period.to) + '. Chiffres calculés par la base à partir du journal.') + '</div>' +
+  return '<section class="hello"><span class="date">' + esc(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Ndjamena' }).replace(/^./, c => c.toUpperCase())) + '</span>' +
+    '<h1>' + greet() + '</h1><p class="sub">Mois en cours, du ' + dfr(s.period && s.period.from) + ' au ' + dfr(s.period && s.period.to) + '. Tous les chiffres sont recalculés depuis ton journal.</p></section>' +
     (missing.length ? '<div class="note warn">' + missing.length + ' compte' + (missing.length > 1 ? 's n’ont' : ' n’a') + ' pas encore de solde déclaré. Tant que ce n’est pas fait, le patrimoine et les liquidités restent à 0. <button class="btn small" data-go="accounts">Déclarer mes soldes</button></div>' : '') +
     '<div class="kpis">' +
       kpi('Patrimoine net', fmt(s.net_worth), 'Actifs ' + fmtN(s.total_assets) + ' · Passifs ' + fmtN(s.total_liabilities), 'hero') +
@@ -506,6 +692,9 @@ function showDraft() {
 // ---------- Divers ----------
 function toast(t, bad) { const d = document.createElement('div'); d.className = 'toast'; if (bad) d.style.background = 'var(--bad)'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
 document.addEventListener('click', async e => {
+  const q = e.target.closest('[data-quick]');
+  if (q) { if (!D) return; draft = { op: { type: q.dataset.quick, date: D.today } }; route = 'home'; render(); const p = $('#draftPanel'); if (p) { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); const a = p.querySelector('[name=amount]'); if (a) setTimeout(() => a.focus(), 350); } return; }
+  const mm = $('#menuPop'); if (mm && !e.target.closest('#menuPop') && !e.target.closest('#mMenu')) mm.remove();
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'cancelDraft') { draft = null; render(); }
@@ -528,7 +717,7 @@ function showLogin(msg) {
   D = null; $('#appRoot').hidden = true;
   const L = $('#login'); L.hidden = false;
   L.innerHTML = '<form class="card" id="loginForm" autocomplete="on">' +
-    '<div><h1>Personal CFO</h1><p>Connecte-toi avec ton compte pour retrouver tes finances.</p></div>' +
+    '<div><span class="logo">' + document.querySelector('.brand .logo').innerHTML + '</span><h1>Personal CFO</h1><p>Connecte-toi pour retrouver tes finances.</p></div>' +
     '<label>E-mail<input name="email" type="email" autocomplete="username" required inputmode="email"></label>' +
     '<label>Mot de passe<input name="password" type="password" autocomplete="current-password"></label>' +
     '<button class="btn primary" type="submit">Se connecter</button>' +
@@ -559,15 +748,25 @@ function showApp() {
   $('#login').hidden = true; $('#appRoot').hidden = false;
   const w = $('#who');
   w.innerHTML = '<span>' + esc(session.user.email || '') + '</span><button type="button" id="pwBtn">Mot de passe</button><button type="button" id="logout">Déconnexion</button>';
-  $('#logout').onclick = async () => { await sb.auth.signOut(); };
-  $('#pwBtn').onclick = async () => {
+  $('#logout').onclick = doLogout;
+  $('#pwBtn').onclick = doPw;
+  $('#mRefresh').onclick = () => load();
+  $('#mMenu').onclick = () => {
+    const old = $('#menuPop'); if (old) { old.remove(); return; }
+    const m = document.createElement('div'); m.className = 'menu'; m.id = 'menuPop';
+    m.innerHTML = '<span class="em">' + esc(session.user.email || '') + '</span><button type="button" data-m="pw">Changer mon mot de passe</button>' + (deferredPrompt ? '<button type="button" data-m="install">Installer l’app</button>' : '') + '<button type="button" data-m="out">Se déconnecter</button>';
+    m.onclick = ev => { const b = ev.target.closest('[data-m]'); if (!b) return; m.remove(); if (b.dataset.m === 'pw') doPw(); if (b.dataset.m === 'out') doLogout(); if (b.dataset.m === 'install') $('#installBtn').click(); };
+    document.body.appendChild(m);
+  };
+  load();
+}
+async function doLogout() { await sb.auth.signOut(); }
+async function doPw() {
     const p = prompt('Nouveau mot de passe (8 caractères minimum) :');
     if (!p) return;
     if (p.length < 8) { toast('8 caractères minimum', true); return; }
     const { error } = await sb.auth.updateUser({ password: p });
     toast(error ? error.message : 'Mot de passe enregistré', !!error);
-  };
-  load();
 }
 let started = false;
 sb.auth.onAuthStateChange((ev, s2) => {

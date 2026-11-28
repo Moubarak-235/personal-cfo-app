@@ -1,6 +1,6 @@
 // Service worker Personal CFO : met l'interface en cache pour un démarrage rapide.
 // Les données financières (API Supabase) ne sont JAMAIS mises en cache.
-const VERSION = 'cfo-v1';
+const VERSION = 'cfo-v2';
 const SHELL = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
